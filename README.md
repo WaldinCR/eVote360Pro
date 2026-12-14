@@ -7,7 +7,7 @@
 ## Equipo de Desarrollo
 
 | Nombre | 
-|---|---|
+|---|
 | Yailyn Santana | 
 | Waldin Ceballos |
 | Aliandy Jiménez|

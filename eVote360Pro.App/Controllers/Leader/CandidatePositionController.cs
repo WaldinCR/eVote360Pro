@@ -7,8 +7,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace eVote360Pro.App.Controllers.Leader
+namespace eVote360Pro.App.Areas.Leader.Controllers
 {
+    [Area("Leader")]
     public class CandidatePositionController : Controller
     {
         private readonly ICandidatePositionService _candidatePositionService;
@@ -164,6 +165,13 @@ namespace eVote360Pro.App.Controllers.Leader
             var allPositions = await _positionService.GetAllAsync();
             var availablePositions = allPositions
                 .Where(p => p.IsActive)
+                .Select(p => new eVote360Pro.Core.Application.ViewModels.ElectivePosition.ElectivePositionViewModel
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    Description = p.Description,
+                    IsActive = p.IsActive
+                })
                 .ToList();
 
             ViewBag.Candidates = availableCandidates;

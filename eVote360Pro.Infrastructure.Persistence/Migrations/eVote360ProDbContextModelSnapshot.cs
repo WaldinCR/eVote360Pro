@@ -396,6 +396,19 @@ namespace eVote360Pro.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Usuarios", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "admin@evote.com",
+                            IsActive = true,
+                            LastName = "Sistema",
+                            Name = "Administrador",
+                            Password = "0a5bc3e342432f1bad92ffd51b785343ec72906cdba6a26131060b008e786656",
+                            Role = "Administrador",
+                            UserName = "admin"
+                        });
                 });
 
             modelBuilder.Entity("eVote360Pro.Core.Domain.Entities.VerificationCode", b =>

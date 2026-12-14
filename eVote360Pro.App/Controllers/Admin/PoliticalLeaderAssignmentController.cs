@@ -1,7 +1,9 @@
 using eVote360Pro.Core.Application.Interfaces;
 using eVote360Pro.Core.Application.ViewModels.PoliticalLeaderAssignment;
+using eVote360Pro.Core.Application.ViewModels.PoliticalParty;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using AutoMapper;
 
 namespace eVote360Pro.App.Areas.Admin.Controllers
 {
@@ -12,20 +14,22 @@ namespace eVote360Pro.App.Areas.Admin.Controllers
         private readonly IPoliticalPartyService _partyService;
         private readonly IUserService _userService;
         private readonly IUserSession _userSession;
+        private readonly IMapper _mapper;
 
         public PoliticalLeaderAssignmentController(
             IPoliticalLeaderAssignmentService assignmentService,
             IPoliticalPartyService partyService,
             IUserService userService,
-            IUserSession userSession)
+            IUserSession userSession,
+            IMapper mapper)
         {
             _assignmentService = assignmentService;
             _partyService = partyService;
             _userService = userService;
             _userSession = userSession;
+            _mapper = mapper;
         }
 
-        // GET: /Admin/PoliticalLeaderAssignment
         public async Task<IActionResult> Index()
         {
             if (!_userSession.HasUser())
@@ -46,7 +50,6 @@ namespace eVote360Pro.App.Areas.Admin.Controllers
             return View(assignments);
         }
 
-        // GET: /Admin/PoliticalLeaderAssignment/Create
         public async Task<IActionResult> Create()
         {
             if (!_userSession.HasUser())
@@ -60,9 +63,7 @@ namespace eVote360Pro.App.Areas.Admin.Controllers
             return View(new SavePoliticalLeaderAssignmentViewModel());
         }
 
-        // POST: /Admin/PoliticalLeaderAssignment/Create
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(SavePoliticalLeaderAssignmentViewModel vm)
         {
             if (!_userSession.HasUser())
@@ -92,9 +93,7 @@ namespace eVote360Pro.App.Areas.Admin.Controllers
             }
         }
 
-        // POST: /Admin/PoliticalLeaderAssignment/Delete/5
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             if (!_userSession.HasUser())
@@ -117,7 +116,8 @@ namespace eVote360Pro.App.Areas.Admin.Controllers
 
         private async Task LoadCreateDropdownsAsync(List<PoliticalLeaderAssignmentViewModel> allAssignments)
         {
-            var allParties = await _partyService.GetAllViewModel();
+            var partiesDto = await _partyService.GetAllAsync();
+            var allParties = _mapper.Map<List<PoliticalPartyViewModel>>(partiesDto);
             var assignedPartyIds = allAssignments.Select(a => a.PoliticalPartyId).ToList();
             ViewBag.AvailableParties = allParties
                 .Where(p => p.IsActive && !assignedPartyIds.Contains(p.Id))
@@ -127,6 +127,16 @@ namespace eVote360Pro.App.Areas.Admin.Controllers
             var assignedUserIds = allAssignments.Select(a => a.UserId).ToList();
             ViewBag.AvailableLeaders = allUsers
                 .Where(u => u.IsActive && u.Role == (int)eVote360Pro.Core.Domain.Common.Enums.UserRol.DirigentePolitico && !assignedUserIds.Contains(u.Id))
+                .Select(u => new eVote360Pro.Core.Application.ViewModels.User.UserViewModel
+                {
+                    Id = u.Id,
+                    Name = u.Name,
+                    LastName = u.LastName,
+                    Email = u.Email,
+                    UserName = u.UserName,
+                    Role = u.Role,
+                    IsActive = u.IsActive
+                })
                 .ToList();
         }
     }
